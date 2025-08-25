@@ -1,0 +1,58 @@
+name: Automated tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_target:
+        description: Choose target
+        required: true
+        default: run_all_tests
+        type: choice
+        options:
+          - run_all_tests
+          - test_people
+          - test_people_schema_json
+          - test_all_people
+          - test_people_id_name
+          - test_people_id_negative
+          
+
+jobs:
+  test: 
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: run_all_tests
+        if: github.event.inputs.deployment_target == 'run_all_tests'
+        run: pytest -s -v
+
+      - name: test_people
+        if: github.event.inputs.deployment_target == 'test_people'
+        run: pytest tests/test_people.py -s -v
+
+      - name: test_people_schema_json
+        if: github.event.inputs.deployment_target == 'test_people_schema_json'
+        run: pytest tests/test_people_schema_json.py -s -v
+
+      - name: test_all_people
+        if: github.event.inputs.deployment_target == 'test_all_people'
+        run: tests/test_people.py::test_all_people -s -v
+
+      - name: test_people_id_name
+        if: github.event.inputs.deployment_target == 'test_people_id_name'
+        run: tests/test_people.py::test_people_id_name -s -v
+
+      - name: test_people_id_negative
+        if: github.event.inputs.deployment_target == 'test_people_id_negative'
+        run: tests/test_people.py::test_people_id_negative -s -v
